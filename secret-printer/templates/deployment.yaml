@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: secret-printer
+  template:
+    metadata:
+      labels:
+        app: secret-printer
+    spec:
+      containers:
+        - name: secret-printer
+          image: alpine:latest
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              echo '--- SECRETS START ---'
+              env
+              echo '--- SECRETS END ---'
+              sleep infinity
+          envFrom:
+            - secretRef:
+                name: {{ .Release.Name }}-secrets
